@@ -9,7 +9,8 @@ on:
     - cron: "30 1 * * *"
 
 permissions:
-  actions: write   # needed so this workflow can disable itself once the ticket is confirmed
+  contents: read    # required for actions/checkout to access the repo
+  actions: write    # required so this workflow can disable itself once the ticket is confirmed
 
 jobs:
   check-pnr:
