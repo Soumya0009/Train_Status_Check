@@ -1,0 +1,53 @@
+name: Check PNR Status
+
+on:
+  # Run manually from the Actions tab any time
+  workflow_dispatch:
+
+  # Runs automatically every day at 7:00 AM IST (1:30 AM UTC)
+  schedule:
+    - cron: "30 1 * * *"
+
+permissions:
+  actions: write   # needed so this workflow can disable itself once the ticket is confirmed
+
+jobs:
+  check-pnr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run PNR check
+        id: pnr_check
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          PNR_NUMBER: ${{ secrets.PNR_NUMBER }}
+        run: python check_pnr.py
+
+      - name: Send status email
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: ${{ steps.pnr_check.outputs.subject }}
+          to: soumyaranjanmohanty0003@gmail.com
+          from: PNR Tracker
+          body: ${{ steps.pnr_check.outputs.email_body }}
+
+      - name: Disable this workflow once status is final
+        if: steps.pnr_check.outputs.is_final == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow disable "check_pnr.yml" --repo "${{ github.repository }}"
