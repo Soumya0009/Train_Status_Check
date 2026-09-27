@@ -4,9 +4,12 @@ on:
   # Run manually from the Actions tab any time
   workflow_dispatch:
 
-  # Runs automatically every day at 7:00 AM IST (1:30 AM UTC)
+  # Runs automatically every day at 7:00 AM IST (1:30 AM UTC),
+  # plus a one-off test run at 11:10 AM IST (5:40 AM UTC).
+  # Remove the 11:10 AM line once you've confirmed the fix works.
   schedule:
-    - cron: "30 1 * * *"
+    - cron: "30 1 * * *"   # 7:00 AM IST daily
+    - cron: "40 5 * * *"   # 11:10 AM IST — TEST RUN, remove after verifying
 
 permissions:
   contents: read    # required for actions/checkout to access the repo
