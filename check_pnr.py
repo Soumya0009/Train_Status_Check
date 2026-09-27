@@ -15,13 +15,14 @@ def get_pnr_status(pnr: str) -> dict:
     if not api_key:
         return {"success": False, "error": "RAPIDAPI_KEY not set in environment"}
 
-    # The x-rapidapi-host header MUST match the host in the URL below.
-    # RapidAPI authorizes requests based on this header, not just the URL —
-    # a mismatch here causes a 403 even with a valid key/subscription.
+    # NOTE: the URL host and the x-rapidapi-host header can differ.
+    # RapidAPI routes/checks subscriptions based on the x-rapidapi-host header,
+    # not the domain in the URL — so this header must exactly match the API
+    # you're actually subscribed to.
     url = f"https://irctc1.p.rapidapi.com/getPNRStatus/{pnr}"
     headers = {
         "x-rapidapi-key": api_key,
-        "x-rapidapi-host": "irctc1.p.rapidapi.com",
+        "x-rapidapi-host": "irctc-indian-railway-pnr-status.p.rapidapi.com",
     }
 
     try:
